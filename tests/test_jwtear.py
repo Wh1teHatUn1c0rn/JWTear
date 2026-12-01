@@ -42,6 +42,14 @@ def test_alg_none_has_empty_signature():
     assert raw.endswith(".") and jwtear.Token(raw).alg == "none"
 
 
+def test_tampered_signature_never_verifies():
+    # editing the last base64 character can leave the decoded bytes unchanged; this must never happen
+    for i in range(300):
+        tok = jwtear.Token(jwtear.build({"alg": "HS256"}, {"n": i}, b"k"))
+        bad = jwtear.Token(f"{tok.header_b64}.{tok.payload_b64}.{jwtear.tampered_signature(tok)}")
+        assert bad.signature != tok.signature and not jwtear.verify_hmac(bad, b"k")
+
+
 def test_crack_finds_jwt_io_secret_in_bundled_wordlist():
     secret, tried = jwtear.crack(jwtear.Token(JWT_IO), jwtear.DEFAULT_WORDLIST)
     assert secret == "your-256-bit-secret" and tried >= 1

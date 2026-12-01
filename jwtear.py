@@ -87,6 +87,14 @@ def build(header, payload, key=None, alg=None):
     return f"{signing_input}.{b64url_encode(sig)}"
 
 
+def tampered_signature(token):
+    """The signature with one bit flipped in its decoded bytes. Editing the base64 text instead is
+    unreliable: the last character carries padding bits, so some edits decode to the same signature."""
+    sig = bytearray(token.signature or b"\x00" * 32)
+    sig[0] ^= 0x01
+    return b64url_encode(bytes(sig))
+
+
 def verify_hmac(token, key):
     if token.alg not in HMAC_ALGS:
         return False
@@ -267,9 +275,7 @@ def scan(token, target, pubkey=None, wordlist=DEFAULT_WORDLIST, secret=None, cla
         return accepted
 
     # 1. is the signature checked at all?
-    sig = token.signature_b64
-    flipped = (sig[:-1] + ("A" if sig[-1:] != "A" else "B")) if sig else "AAAA"
-    try_token("invalid signature", "critical", f"{token.header_b64}.{token.payload_b64}.{flipped}",
+    try_token("invalid signature", "critical", f"{token.header_b64}.{token.payload_b64}.{tampered_signature(token)}",
               "The server does not verify signatures: any claims can be forged.")
 
     # 2. alg none, in the spellings that slipped past real libraries
