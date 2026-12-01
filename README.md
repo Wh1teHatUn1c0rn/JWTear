@@ -1,8 +1,25 @@
 # JWTear
 
-Decode, crack, forge and attack JSON Web Tokens. One Python file, standard library only.
+[![test](https://github.com/Wh1teHatUn1c0rn/JWTear/actions/workflows/test.yml/badge.svg)](https://github.com/Wh1teHatUn1c0rn/JWTear/actions/workflows/test.yml)
+[![release](https://img.shields.io/github/v/release/Wh1teHatUn1c0rn/JWTear)](https://github.com/Wh1teHatUn1c0rn/JWTear/releases/latest)
+[![python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](pyproject.toml)
+[![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](pyproject.toml)
+[![license](https://img.shields.io/github/license/Wh1teHatUn1c0rn/JWTear)](LICENSE)
+
+Decode, crack, forge and attack JSON Web Tokens. Standard library only.
 
 Only test applications you own or are authorized to test.
+
+![JWTear finding RS256 to HS256 key confusion on the practice API](docs/demo.svg)
+
+## Install
+
+```bash
+pipx install git+https://github.com/Wh1teHatUn1c0rn/JWTear.git
+jwtear --version
+```
+
+Or download the wheel from the [latest release](https://github.com/Wh1teHatUn1c0rn/JWTear/releases/latest) and run `pipx install jwtear-*.whl`. From a clone, `python -m jwtear` works without installing anything.
 
 ## Attacks
 
@@ -29,39 +46,26 @@ Attack tokens can carry changed claims, such as `--set role=admin`, so an accept
 
 ```bash
 # read a token
-python3 jwtear.py decode eyJhbGciOi...
+jwtear decode eyJhbGciOi...
 
 # find a weak HMAC secret (bundled list of 140 common secrets, or your own)
-python3 jwtear.py crack eyJhbGciOi... -w rockyou.txt
+jwtear crack eyJhbGciOi... -w rockyou.txt
 
 # forge: new claims with a known secret, alg none, or key confusion
-python3 jwtear.py forge eyJhbGciOi... --secret changeme --set role=admin --set exp=9999999999
-python3 jwtear.py forge eyJhbGciOi... --alg none --set sub=admin
-python3 jwtear.py forge eyJhbGciOi... --pubkey server_public.pem --set role=admin
+jwtear forge eyJhbGciOi... --secret changeme --set role=admin --set exp=9999999999
+jwtear forge eyJhbGciOi... --alg none --set sub=admin
+jwtear forge eyJhbGciOi... --pubkey server_public.pem --set role=admin
 
 # attack an endpoint
-python3 jwtear.py scan eyJhbGciOi... --url https://api.example.com/me --set role=admin
-python3 jwtear.py scan eyJhbGciOi... --url https://api.example.com/me --jwks https://api.example.com/.well-known/jwks.json
-python3 jwtear.py scan eyJhbGciOi... --url https://app.example.com/account --cookie session -o results.json
+jwtear scan eyJhbGciOi... --url https://api.example.com/me --set role=admin
+jwtear scan eyJhbGciOi... --url https://api.example.com/me --jwks https://api.example.com/.well-known/jwks.json
+jwtear scan eyJhbGciOi... --url https://app.example.com/account --cookie session -o results.json
 ```
 
 - **Where the token goes:** `--header` changes where it is sent (default `Authorization: Bearer {token}`), and `--cookie NAME` sends it as a cookie instead.
 - **Exit code:** 1 when any attack is accepted, so a scan can gate a CI job.
 
-Example against the bundled demo:
-
-```text
-[*] Scanning http://127.0.0.1:8800/api/confusion with a RS256 token
-[*] Baseline: valid token -> HTTP 200, no token -> HTTP 401
-  [rejected] invalid signature (HTTP 401)
-  [rejected] alg=none (HTTP 401)
-  ...
-  [ACCEPTED] key confusion RS256->HS256 (variant 1) (HTTP 200)
-  [rejected] kid path traversal to /dev/null (HTTP 401)
-  [rejected] kid SQL injection (HTTP 401)
-[*] 10 requests, 1 attack(s) accepted
-  [CRITICAL] key confusion RS256->HS256 (variant 1): The server verifies HS* tokens with its RSA public key as the HMAC secret.
-```
+The demo above is a real scan of the bundled practice API's `/api/confusion` endpoint.
 
 ## Practice target
 
@@ -91,7 +95,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The suite covers encoding, signing, cracking the jwt.io example secret, and JWK-to-PEM conversion checked against OpenSSL's output. It also runs a full scan against every demo endpoint and asserts exactly which attacks succeed. GitHub Actions runs it on Python 3.10 to 3.14.
+The suite covers encoding, signing, cracking the jwt.io example secret, and JWK-to-PEM conversion checked against OpenSSL's output. It also runs a full scan against every demo endpoint and asserts exactly which attacks succeed. GitHub Actions runs it on Python 3.10 to 3.14, then builds the wheel and installs it in a clean virtual environment to check that `jwtear` works as installed.
 
 ## License
 
