@@ -97,6 +97,15 @@ pytest
 
 The suite covers encoding, signing, cracking the jwt.io example secret, and JWK-to-PEM conversion checked against OpenSSL's output. It also runs a full scan against every demo endpoint and asserts exactly which attacks succeed. GitHub Actions runs it on Python 3.10 to 3.14, then builds the wheel and installs it in a clean virtual environment to check that `jwtear` works as installed.
 
+## Verifying a download
+
+Release files are built by GitHub Actions, which signs a record of how each one was built.
+To check that a file you downloaded came from this repository's CI, use the GitHub CLI:
+
+```bash
+gh attestation verify jwtear-1.0.0-py3-none-any.whl --repo Wh1teHatUn1c0rn/JWTear
+```
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
