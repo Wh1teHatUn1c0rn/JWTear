@@ -11,6 +11,12 @@ own or are authorized to test.
 
 ![JWTear finding RS256 to HS256 key confusion on the practice API](docs/demo.svg)
 
+## Architecture
+
+![JWTear architecture: the four commands and the scan loop against a target API](docs/architecture.drawio.svg)
+
+The SVG carries its draw.io source, so it opens for editing in [draw.io](https://app.diagrams.net).
+
 ## Install
 
 ```bash
